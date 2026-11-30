@@ -2,18 +2,45 @@
 // Module 4 starter: reset(), validate(), update(), and remove() are complete; list(), get(), and create() are yours.
 import { rows, run } from "../db.js";
 
-const CATEGORIES = ["Breakfast", "Main", "Dessert"];
+function fromRow(row) {
+    if (!row) return null;
 
-// Deletes every recipe and puts the four sample recipes back (used by npm run db:reset and the tests)
-export async function reset() {
-  await run("DELETE FROM Recipe");
-  await run(`INSERT INTO Recipe (id, name, category, minutes) VALUES
-    (1, 'Shakshuka', 'Breakfast', 30),
-    (2, 'Black Bean Tacos', 'Main', 25),
-    (3, 'Mushroom Risotto', 'Main', 40),
-    (4, 'Apple Crumble', 'Dessert', 45)`);
+ return {
+    ...JSON.parse(row.recipe_json),
+    favorite: Boolean(row.favorite),
+    rating: row.rating,
+    notes: row.notes,
+  };
 }
 
+export function validate(recipe) {
+  const problems = [];
+
+  if (!recipe || typeof recipe !== "object" || Array.isArray(recipe)) {
+    return ["recipe must be an object"];
+  }
+  if (typeof recipe.idMeal !== "string" || !recipe.idMeal.trim()) {
+    problems.push("idMeal is required");
+  }
+  if (typeof recipe.strMeal !== "string" || !recipe.strMeal.trim()) {
+    problems.push("strMeal is required");
+  }
+  if ("favorite" in recipe && typeof recipe.favorite !== "boolean") {
+    problems.push("favorite must be true or false");
+  }
+  if (
+    "rating" in recipe &&
+    recipe.rating !== null &&
+    !Number.isInteger(recipe.rating)
+  ) {
+    problems.push("rating must be a whole number or null");
+  }
+  if ("notes" in recipe && typeof recipe.notes !== "string") {
+    problems.push("notes must be text");
+  }
+
+  return problems;
+}
 // TODO (Core): return every recipe, in order of id, with rows() and a SELECT
 export async function list() {
   return await rows("SELECT * FROM Recipe ORDER BY id");
