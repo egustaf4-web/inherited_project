@@ -1,49 +1,51 @@
-// Routing only: translate HTTP into calls to the store, and results into status codes.
-// The store now talks to the database, so each call returns a promise: every handler is async and awaits it.
 import { Router } from "express";
 import * as store from "../services/recipestore.js";
 
 const router = Router();
-
 const notFound = id => ({ error: { code: "NOT_FOUND", message: `No saved recipe with id ${id}` } });
 const invalid = details => ({ error: { code: "VALIDATION_FAILED", message: "The recipe is not valid", details } });
 
-// An id must be written as a positive whole number, e.g., "3", but not "3.0", "03", or "abc".
-// Anything else becomes null, which matches no recipe, so the route answers 404.
-const toId = text => (/^[1-9][0-9]*$/.test(text) ? Number(text) : null);
-
-// GET /api/recipes: 200 and the list
-router.get("/", async (req, res) => {
-  res.status(200).json(await store.list());
+// READ all  (returns [] when empty, so the frontend's .some() works)
+router.get("/saved-recipes", async (req, res) => {
+  res.json(await store.list());
 });
 
-// GET /api/recipes/:id: 200 and the recipe, or 404
-router.get("/:id", async (req, res) => {
-  const recipe = await store.get(toId(req.params.id));
+// READ one
+router.get("/saved-recipes/:id", async (req, res) => {
+  const recipe = await store.get(req.params.id);
   if (!recipe) return res.status(404).json(notFound(req.params.id));
-  res.status(200).json(recipe);
+  res.json(recipe);
 });
 
-// POST /api/recipes: 201 and the created recipe, or 400
-router.post("/", async (req, res) => {
-  const problems = store.validate(req.body);
-  if (problems.length > 0) return res.status(400).json(invalid(problems));
-  res.status(201).json(await store.create(req.body));
+// CREATE
+router.post("/save-recipe", async (req, res) => {
+  const problems = store.validateNew(req.body);
+  if (problems.length) return res.status(400).json(invalid(problems));
+  const saved = await store.create(req.body);
+  if (!saved) return res.status(409).json({ error: { code: "ALREADY_SAVED", message: "That recipe is already saved" } });
+  res.status(201).json(saved);
 });
 
-// PUT /api/recipes/:id: 200 and the updated recipe, 400, or 404
-router.put("/:id", async (req, res) => {
-  const problems = store.validate(req.body);
-  if (problems.length > 0) return res.status(400).json(invalid(problems));
-  const updated = await store.update(toId(req.params.id), req.body);
+// UPDATE
+router.put("/saved-recipes/:id", async (req, res) => {
+  const problems = store.validateChanges(req.body);
+  if (problems.length) return res.status(400).json(invalid(problems));
+  const updated = await store.update(req.params.id, req.body);
   if (!updated) return res.status(404).json(notFound(req.params.id));
-  res.status(200).json(updated);
+  res.json(updated);
 });
 
-// DELETE /api/recipes/:id: 204 with no body, or 404
-router.delete("/:id", async (req, res) => {
-  if (!(await store.remove(toId(req.params.id)))) return res.status(404).json(notFound(req.params.id));
+// DELETE
+router.delete("/saved-recipes/:id", async (req, res) => {
+  if (!(await store.remove(req.params.id))) return res.status(404).json(notFound(req.params.id));
   res.status(204).end();
+});
+
+// Not CRUD on your data: a pass-through to the outside MealDB API (moved from server.js)
+router.get("/recipes/:name", async (req, res) => {
+  const response = await fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(req.params.name)}`);
+  if (!response.ok) return res.status(502).json({ error: { code: "MEALDB_DOWN", message: "MealDB API unavailable" } });
+  res.json(await response.json());
 });
 
 export default router;
