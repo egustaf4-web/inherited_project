@@ -50,7 +50,14 @@ function RecipePage() {
   }
 
 
-          console.log(meal);
+          const ingredients = [];
+          for (let i = 1; i <= 20; i++) {
+              const name = meal[`strIngredient${i}`];
+              const measure = meal[`strMeasure${i}`];
+              if (name && name.trim()) {
+                  ingredients.push(`${(measure ?? "").trim()} ${name.trim()}`.trim());
+              }
+          }
 
 
   return (
@@ -72,7 +79,7 @@ function RecipePage() {
                 <div id="ingredients-container">
                     <h2 id="recipe-header"><b>Ingredients</b></h2>
                     <ul id="recipe-ingredients">
-                        <li>sorry didn't have time to fix this :/</li>
+                      {ingredients.map((item, i) => <li key={i}>{item}</li>)}
                     </ul>
 
 

@@ -26,7 +26,7 @@ export const isInServer = async(id) => {
  * @param {*} recipe The entire recipe object to be deleted
  * @brief Takes the recipe id, attempts to find it in the server, and deletes it
  */
-export const deleteFromServer = async(id) => {
+export const deleteFromServer = async(recipe) => {
     try{
 
         const promise = await fetch(`/saved-recipes/${recipe.idMeal}`,{

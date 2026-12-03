@@ -1,18 +1,24 @@
 import './Header.css'
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
-function SearchBar({setCard}){
+function SearchBar(){
+    const [query, setQuery] = useState("");
+    const navigate = useNavigate();
 
-    const updateFilter = () => {
-        const newFilter = document.getElementById("searchBar").value;
-        setCard(newFilter);
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        const term = query.trim();
+        navigate(term ? `/?search=${encodeURIComponent(term)}` : "/");
     }
 
-
     return(
-        <div id="searchBar">
-            <button id= "searchButton"/>
-            <input id= "searchInput" type="text" onChange={updateFilter}/>
-        </div>
+        <form id="searchBar" onSubmit={handleSubmit}>
+            <button id="searchButton" type="submit" aria-label="Search"/>
+            <input id="searchInput" type="text"
+                   value={query}
+                   onChange={(e) => setQuery(e.target.value)}/>
+        </form>
     );
 }
 

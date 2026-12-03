@@ -1,16 +1,16 @@
 import { Link } from "react-router-dom"; 
 import { isInServer, deleteFromServer, postToServer } from "../Home/helpers/connect_to_server";
 
-function GridCard({recipe}){
+function GridCard({recipe, onToggle}){
 
     //Decides whether an item is saved or deleted from the server
     const toggleSaved = async() => {
-
-        if (await isInServer(recipe.idMeal)){ //Remove if the id is in the server.
-            deleteFromServer(recipe);
+        if (await isInServer(recipe.idMeal)){
+            await deleteFromServer(recipe);
         } else {
-            postToServer(recipe);
-        }       
+            await postToServer(recipe);
+        }
+        if (onToggle) onToggle();
     }
 
     return(
