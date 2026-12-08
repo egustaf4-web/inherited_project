@@ -31,7 +31,9 @@ export function validateChanges(body, {partOfNew = false} = {}) {
     if (extra.length) problems.push(`only favorite, rating, notes can be updated (got ${extra.join(", ")})`);
   }
   if ("favorite" in body && typeof body.favorite !== "boolean") problems.push("favorite must be true or false");
-  if ("rating" in body && body.rating !== null && !Number.isInteger(body.rating)) problems.push("rating must be a whole number or null");
+  if ("rating" in body && body.rating !== null && !(Number.isInteger(body.rating) && body.rating >= 1 && body.rating <= 5)) {
+    problems.push("rating must be a whole number from 1 to 5, or null");
+  }
   if ("notes" in body && typeof body.notes !== "string") problems.push("notes must be text");
   return problems;
 }

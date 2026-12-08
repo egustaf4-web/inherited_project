@@ -70,3 +70,25 @@ export const postToServer = async(recipe) => {
     }
 
 }
+
+/**
+ * @param {string} id The idMeal of a saved recipe
+ * @param {object} changes Any of { favorite, rating, notes }
+ * @returns The updated recipe from the server, or null if it failed
+ */
+export const updateOnServer = async(id, changes) => {
+    try{
+        const promise = await fetch(`/saved-recipes/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(changes)
+        });
+
+        if (!promise.ok) throw new Error(`Request failed with status ${promise.status}`);
+        return await promise.json();
+
+    } catch (error){
+        console.log("Update Error: ", error);
+        return null;
+    }
+}

@@ -17,7 +17,7 @@ function GridCard({recipe, onToggle}){
         <div>
             <Link to= {`/recipes/${recipe.idMeal}`} className="linkStyle">
                 <article key ={recipe.id} className= "card">
-                    <img src= {recipe.strMealThumb} alt= {"Picture of " + recipe.name}/>
+                    <img src= {recipe.strMealThumb} alt= {"Picture of " + strMeal}/>
                     <h2 className= "title">
                         <b>{recipe.strMeal}</b>
                     </h2>

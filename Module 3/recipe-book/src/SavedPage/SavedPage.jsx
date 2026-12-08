@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import GridCard from "../components/GridCard";
 import "../Home/Home.css";
+import SavedControls from "./SavedControls";
+import "./SavedPage.css";
 
 function SavedPage(){
     const [status, setStatus] = useState("loading");
@@ -29,7 +31,12 @@ function SavedPage(){
             {recipes.length === 0
                 ? <p className="title">You haven't saved any recipes yet.</p>
                 : <div className="card-container">
-                      {recipes.map(r => <GridCard key={r.idMeal} recipe={r} onToggle={load}/>)}
+                      {recipes.map(r => (
+                        <div key={r.idMeal}>
+                            <GridCard recipe={r} onToggle={load}/>
+                            <SavedControls recipe={r}/>
+                        </div>
+                     ))}
                   </div>}
         </main>
     );
