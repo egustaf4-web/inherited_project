@@ -226,3 +226,24 @@ open the single html file.
 
 * **Handoff package:**
   - *Commitments before next Day 2:* Before the next Day 2 session, we will get ready to work on Milestone 3.
+
+## 2026-12-10: Day 2 Workshop:
+* **Present:** Vanshika, Emma
+
+* **Scribe:** Vanshika
+
+* **Standup**
+  - *Vanshika:* Working on final project , completing some tests.
+  - *Emma:* Working on final project, completing some tests.
+
+* **Plan**
+  - *Goals for today:*
+    - (1) Complete all test and working on presentation final touch-up.
+* **Build**
+  - *Shipped:* Goal 1.
+
+* **Review**
+  - *Clean-clone check:* Everything is working well.
+
+* **Handoff package:**
+  - *Commitments before next Day 2:* No Next Day 2.
