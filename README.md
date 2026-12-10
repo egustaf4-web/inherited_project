@@ -69,7 +69,7 @@ Express API                             TheMealDB (public API database)
    SQLite - table SavedRecipe
    
 Better version since preview doesn't show it well:
-   ![alt text](image.png)
+   ![System Architecture Overview](image.png)
 
 ### 2. Technology Selections with Justifications
 
