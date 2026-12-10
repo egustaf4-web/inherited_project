@@ -70,6 +70,7 @@ Express API                             TheMealDB (public API database)
    
 Better version since preview doesn't show it well:
    ![System Architecture Overview](image.png)
+   ![System Architecture Data Model](image(1).png)
 
 ### 2. Technology Selections with Justifications
 
